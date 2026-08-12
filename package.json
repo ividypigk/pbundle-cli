@@ -1,0 +1,19 @@
+{
+  "name": "pbundle-cli",
+  "version": "0.1.0",
+  "description": "Resolve prompt template includes into one bundled Markdown file.",
+  "type": "module",
+  "bin": {
+    "pbundle": "./src/cli.ts"
+  },
+  "scripts": {
+    "start": "node --experimental-strip-types src/cli.ts",
+    "check": "node --experimental-strip-types --check src/cli.ts",
+    "test": "node --experimental-strip-types --test tests/"
+  },
+  "author": "Jonas Kramer",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  }
+}
