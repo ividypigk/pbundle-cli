@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BundleError, resolveTemplate } from "../src/bundle.ts";
+import { BundleError, parseVars, resolveTemplate } from "../src/bundle.ts";
 import { parseArgs } from "../src/cli.ts";
 
 const partials = new Map<string, string>([
@@ -36,6 +36,26 @@ test("rejects include cycles", () => {
     () => resolveTemplate("@include(a)", cyclic, {}),
     (error: unknown) => error instanceof BundleError && error.code === "cycle",
   );
+});
+
+test("stops past the depth limit", () => {
+  const chain = new Map<string, string>([
+    ["a", "@include(b)"],
+    ["b", "@include(c)"],
+    ["c", "end"],
+  ]);
+  assert.throws(
+    () => resolveTemplate("@include(a)", chain, {}, 1),
+    (error: unknown) => error instanceof BundleError && error.code === "depth",
+  );
+});
+
+test("parses key=value pairs", () => {
+  assert.deepEqual(parseVars(["tone=brief", "audience=devs=ops"]), {
+    tone: "brief",
+    audience: "devs=ops",
+  });
+  assert.throws(() => parseVars(["novalue"]), BundleError);
 });
 
 test("parses cli defaults and flags", () => {
